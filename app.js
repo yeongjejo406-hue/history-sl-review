@@ -1,16 +1,16 @@
-import jp from './data/japan.js'; import it from './data/italy.js'; import de from './data/germany.js'; import es from './data/spain.js';
+import ww from './data/war.js'; import jp from './data/japan.js'; import it from './data/italy.js'; import de from './data/germany.js'; import es from './data/spain.js';
 import { events, chains, lanes } from './data/timeline.js';
 import { sources, opcvl, compare, synth, essays, essaySteps, essayChecks, synthChecks } from './data/exam.js';
 import { iso, addDays, gap, right, grade, isLight, pickQuiz, shuffle, pickEvents } from './core.js';
 
-const U = [jp, it, de, es], unit = id => U.find(u => u.id === id);
+const U = [ww, jp, it, de, es], unit = id => U.find(u => u.id === id);
 const SEC = Object.fromEntries(U.flatMap(u => u.sections.map(s => [s.id, { ...s, u }])));
 const QS = U.flatMap(u => u.questions.map(q => ({ ...q, u: u.id }))), Q = Object.fromEntries(QS.map(q => [q.id, q]));
 const TASK = {};
 opcvl.forEach(x => TASK[x.id] = { kind: 'opcvl', x, l: sources[x.s].l, min: 10, pt: 4, name: sources[x.s].t, label: 'Paper 1 가치와 한계' });
 compare.forEach(x => TASK[x.id] = { kind: 'compare', x, l: sources[x.s[0]].l, min: 15, pt: 6, name: x.s.map(k => sources[k].t).join(' / '), label: 'Paper 1 비교와 대조' });
 synth.forEach(x => TASK[x.id] = { kind: 'synth', x, l: x.l, min: 25, pt: 9, name: x.q, label: 'Paper 1 종합 서술' });
-essays.forEach(x => TASK[x.id] = { kind: 'essay', x, l: 'es', min: 15, pt: 15, name: x.q, label: 'Paper 2 에세이 개요' });
+essays.forEach(x => TASK[x.id] = { kind: 'essay', x, l: x.l || 'es', min: 15, pt: 15, name: x.q, label: 'Paper 2 에세이 개요' });
 
 // ── 저장 ──
 const KEY = 'hsl:v1', SKEY = 'hsl:src';
@@ -72,7 +72,7 @@ function home() {
   const p = plan(), d = new Date(), left = gap(p.d, st.set.end), t = TASK[p.task];
   const rest = p.ids.filter(id => st.prog[id]?.d !== p.d);
   const qdone = p.qd || !rest.length;
-  const g = p.game.startsWith('chain/') ? chains.find(c => 'chain/' + c.id === p.game).t : '네 단원을 섞은 사건 다섯 개';
+  const g = p.game.startsWith('chain/') ? chains.find(c => 'chain/' + c.id === p.game).t : '모든 단원을 섞은 사건 다섯 개';
   const row = (h, txt, done, href, btn) => `<li><h3>${h}</h3>${done ? '<span class="done">마침</span>' : `<a class="btn" href="${href}">${btn}</a>`}<p>${txt}</p></li>`;
   view(`<h1>${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일</h1>
   <p class="mute">${left >= 0 ? `끝나는 날까지 ${left + 1}일 남았습니다.` : '정해 둔 기간이 끝났습니다. 설정에서 날짜를 바꿀 수 있습니다.'}${isLight(st.set, p.d) ? ' 오늘은 가볍게 하는 날입니다.' : ''}</p>
@@ -88,8 +88,9 @@ function home() {
 }
 function mapLine(u) {
   const ms = u.sections.map(s => mastery(s.id)), n = ms.filter(m => m >= 80).length;
+  const track = (a, b) => `<ol class="track">${u.sections.slice(a, b).map((s, k) => `<li><a class="stn" href="#/note/${s.id}" title="${s.name}" aria-label="${s.name}, ${ms[a + k]}% 익힘"><i style="--p:${ms[a + k]}"></i></a></li>`).join('')}</ol>`;
   return `<div data-l="${u.id}"><div class="line-h"><h3>${u.name}</h3><span class="mute small">${u.sections.length}부분 중 ${n}부분 익힘</span></div>
-  <ol class="track">${u.sections.map((s, i) => `<li><a class="stn" href="#/note/${s.id}" title="${s.name}" aria-label="${s.name}, ${ms[i]}% 익힘"><i style="--p:${ms[i]}"></i></a></li>`).join('')}</ol></div>`;
+  ${u.parts ? u.parts.map(([t, a, b]) => `<p class="mute small part">${t}</p>${track(a, b)}`).join('') : track(0)}</div>`;
 }
 function strip() {
   const d = today(), a = Array.from({ length: 14 }, (_, i) => addDays(d, i - 13));
@@ -182,10 +183,10 @@ addEventListener('keydown', e => { if (run?.key && !e.ctrlKey && !e.metaKey && !
 
 // ── 연표 ──
 let show = new Set(Object.keys(lanes)), coreOnly = false, hideW = false;
-const LX = { jp: 0, it: 1, de: 2, es: 3, in: 4 };
-const ALSO = { '베르사유 조약': ['jp', 'de'], '스팀슨 독트린': ['jp'], '돌푸스 암살과 국경 파병': ['de'], '스트레사 전선': ['it'], '영독 해군 협정': ['in'], '아비시니아 침공': ['in'], '호어-라발 밀약 폭로': ['it'], '런던 불간섭 위원회': ['es'], '로마-베를린 추축': ['de'], '방공 협정(독일·일본)': ['jp', 'de'], '게르니카 폭격': ['de'], '오스트리아 병합': ['it'], '뮌헨 회담': ['it', 'de'], '영국의 폴란드 지원 약속': ['de'], '강철 조약': ['it', 'de'], '독소 불가침 조약': ['de'], '삼국 동맹': ['jp', 'it', 'de'], '미국의 대일 석유 금수': ['jp'], '헐 노트': ['jp'] };
+const LX = { ww: 0, jp: 1, it: 2, de: 3, es: 4, in: 5 };
+const ALSO = { '삼국 동맹 결성': ['it', 'de'], '이탈리아, 연합국으로 참전': ['ww'], '카포레토 전투': ['ww'], '제1차 세계 대전 휴전': ['de'], '베르사유 조약': ['ww', 'jp', 'de'], '생제르맹 조약': ['ww'], '배상금 1,320억 금마르크 확정': ['ww'], '스팀슨 독트린': ['jp'], '돌푸스 암살과 국경 파병': ['de'], '스트레사 전선': ['it'], '영독 해군 협정': ['in'], '아비시니아 침공': ['in'], '호어-라발 밀약 폭로': ['it'], '런던 불간섭 위원회': ['es'], '로마-베를린 추축': ['de'], '방공 협정(독일·일본)': ['jp', 'de'], '게르니카 폭격': ['de'], '오스트리아 병합': ['it'], '뮌헨 회담': ['it', 'de'], '영국의 폴란드 지원 약속': ['de'], '강철 조약': ['it', 'de'], '독소 불가침 조약': ['de'], '삼국 동맹': ['jp', 'it', 'de'], '미국의 대일 석유 금수': ['jp'], '헐 노트': ['jp'] };
 function timeline() {
-  const ev = events.filter(e => show.has(e.l) && (!coreOnly || e.k)), x = l => 2 + LX[l] * 18; let y = 0;
+  const ev = events.filter(e => show.has(e.l) && (!coreOnly || e.k)), x = l => 2 + LX[l] * 17; let y = 0;
   view(`<h1>연표</h1><div class="foot"><a class="btn" href="#/order/ev/mix">사건 순서 맞추기</a><a class="btn line" href="#/order">인과 사슬 ${chains.length}개</a></div>
   <div class="chips" style="margin-top:22px" role="group" aria-label="볼 단원">${Object.entries(lanes).map(([k, n]) => `<button class="chip" data-lane="${k}" data-l="${k}" aria-pressed="${show.has(k)}"><span class="dot"></span>${n}</button>`).join('')}</div>
   <div class="chips" style="margin-top:8px"><button class="chip" id="core" aria-pressed="${coreOnly}">핵심만</button><button class="chip" id="hw" aria-pressed="${hideW}">의미 가리기</button></div>
@@ -199,7 +200,7 @@ function timeline() {
 }
 function orderHome() {
   view(`<h1>순서 맞추기</h1><section class="sec"><h2>인과 사슬</h2><p class="mute">원인과 결과를 이어 놓으면 연결의 이유가 나옵니다.</p><div class="list" style="margin-top:12px">${chains.map(c => `<a href="#/order/chain/${c.id}" data-l="${c.l}"><span class="n">${esc(c.t)}</span><small>${lanes[c.l]}, ${c.steps.length}단계</small>${st.done['g:' + c.id] ? '<span class="r">맞힌 적 있음</span>' : ''}</a>`).join('')}</div></section>
-  <section class="sec"><h2>사건 다섯 개</h2><div class="chips">${[['mix', '네 단원 섞기'], ...Object.entries(lanes)].map(([k, n]) => `<a class="chip" href="#/order/ev/${k}"${k !== 'mix' ? ` data-l="${k}"` : ''}>${n}</a>`).join('')}</div></section>`);
+  <section class="sec"><h2>사건 다섯 개</h2><div class="chips">${[['mix', '모두 섞기'], ...Object.entries(lanes)].map(([k, n]) => `<a class="chip" href="#/order/ev/${k}"${k !== 'mix' ? ` data-l="${k}"` : ''}>${n}</a>`).join('')}</div></section>`);
 }
 function order(type, id) {
   const ch = type === 'chain' ? chains.find(c => c.id === id) : null;
@@ -230,7 +231,7 @@ function exam() {
   const list = (k, h, sub) => `<section class="sec"><h2>${h}</h2><p class="mute">${sub}</p><div class="list" style="margin-top:10px">${Object.entries(TASK).filter(([, t]) => t.kind === k).map(([id, t]) => `<a href="#/w/${id}"><span class="n">${esc(t.name)}</span><small>${lanes[t.l]}, ${t.min}분</small>${st.done[id] ? `<span class="r">${st.done[id].length}번 씀</span>` : ''}</a>`).join('')}</div></section>`;
   view(`<h1>시험</h1><div class="tablewrap" style="margin-top:18px"><table><thead><tr><th>시험</th><th>시간</th><th>비중</th><th>내용</th></tr></thead><tbody>
   <tr><td>Paper 1</td><td>1시간</td><td>30%</td><td>사료 4개, 문항 4개, 24점. 일본 또는 독일·이탈리아 사례 가운데 하나가 나옵니다.</td></tr>
-  <tr><td>Paper 2</td><td>1시간 30분</td><td>45%</td><td>에세이 2편, 30점. <strong>서로 다른 주제</strong>에서 골라야 합니다. 에스파냐 내전은 “20세기 전쟁의 원인과 결과” 한 주제에만 쓸 수 있습니다.</td></tr></tbody></table></div>
+  <tr><td>Paper 2</td><td>1시간 30분</td><td>45%</td><td>에세이 2편, 30점. <strong>서로 다른 주제</strong>에서 골라야 합니다. 제1차 세계 대전과 에스파냐 내전은 모두 주제 11 “20세기 전쟁의 원인과 결과”에 속하므로, 두 전쟁으로 두 편을 쓸 수는 없습니다.</td></tr></tbody></table></div>
   <p class="mute small" style="margin-top:10px">논제는 연습용으로 새로 만든 것이며 기출문제가 아닙니다. 시간은 배점에 맞춘 권장값입니다.</p>
   ${list('opcvl', '가치와 한계 (4점)', '기원, 목적, 내용을 가치와 한계 양쪽에 연결합니다.')}
   ${list('compare', '비교와 대조 (6점)', '한 문장 안에서 두 사료를 맞대어 씁니다. 배경지식은 넣지 않습니다.')}

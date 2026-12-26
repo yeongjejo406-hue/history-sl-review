@@ -3,16 +3,16 @@
 @font-face{font-family:PlexKR;src:url(./fonts/plexkr-600.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;
 --sea:#e3ebee;--sheet:#fafcfc;--ink:#14242c;--mute:#50636c;--rule:#c3d0d5;--soft:#d6e1e5;--acc:#1c5573;--on-acc:#fff;
---jp:#b23a48;--it:#23754f;--de:#46598c;--es:#96600a;--in:#5d6b72;--ok:#1f7048;--no:#b23a48;
+--ww:#7d4a86;--jp:#b23a48;--it:#23754f;--de:#46598c;--es:#96600a;--in:#5d6b72;--ok:#1f7048;--no:#b23a48;
 --sys:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
 --body:PlexKR,var(--sys);--head:Hahmlet,"Nanum Myeongjo","Apple SD Gothic Neo",serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
 --sea:#0f1c23;--sheet:#172830;--ink:#e4edf0;--mute:#9fb2ba;--rule:#30454f;--soft:#20343d;--acc:#86c1dc;--on-acc:#0c1a21;
---jp:#ec8490;--it:#71c69e;--de:#9aace6;--es:#e2ae55;--in:#a5b5bc;--ok:#71c69e;--no:#ec8490}}
+--ww:#d3a3dc;--jp:#ec8490;--it:#71c69e;--de:#9aace6;--es:#e2ae55;--in:#a5b5bc;--ok:#71c69e;--no:#ec8490}}
 :root[data-theme=dark]{color-scheme:dark;
 --sea:#0f1c23;--sheet:#172830;--ink:#e4edf0;--mute:#9fb2ba;--rule:#30454f;--soft:#20343d;--acc:#86c1dc;--on-acc:#0c1a21;
---jp:#ec8490;--it:#71c69e;--de:#9aace6;--es:#e2ae55;--in:#a5b5bc;--ok:#71c69e;--no:#ec8490}
-[data-l=jp]{--l:var(--jp)}[data-l=it]{--l:var(--it)}[data-l=de]{--l:var(--de)}[data-l=es]{--l:var(--es)}[data-l=in]{--l:var(--in)}
+--ww:#d3a3dc;--jp:#ec8490;--it:#71c69e;--de:#9aace6;--es:#e2ae55;--in:#a5b5bc;--ok:#71c69e;--no:#ec8490}
+[data-l=ww]{--l:var(--ww)}[data-l=jp]{--l:var(--jp)}[data-l=it]{--l:var(--it)}[data-l=de]{--l:var(--de)}[data-l=es]{--l:var(--es)}[data-l=in]{--l:var(--in)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sea);color:var(--ink);font:400 16px/1.7 var(--body);word-break:keep-all;overflow-wrap:break-word;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -56,6 +56,7 @@ main.wide{max-width:900px}
 .line-h h3{color:var(--l)}
 .track{margin-inline:-8px!important;display:flex;justify-content:space-between;position:relative;margin:10px 0 6px}
 .track::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:5px;margin-top:-2.5px;background:var(--l)}
+.part{margin-top:8px}.part+.track{margin-top:2px}
 .stn{position:relative;width:44px;height:44px;display:grid;place-items:center;text-decoration:none}
 .stn i{width:28px;height:28px;border-radius:50%;border:4px solid var(--l);background:conic-gradient(var(--l) calc(var(--p)*1%),var(--sea) 0);box-shadow:0 0 0 3px var(--sea)}
 .days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:4px}
@@ -105,8 +106,8 @@ textarea{min-height:112px;line-height:1.7;resize:vertical}
 /* 연표 */
 .tl{position:relative;margin-top:20px}
 .rail{position:absolute;top:0;bottom:0;width:4px;background:var(--l);opacity:.3;border-radius:2px}
-.tl h2{position:relative;margin:0;padding:18px 0 4px 98px}
-.ev{position:relative;display:block;padding:8px 0 10px 98px;min-height:44px}
+.tl h2{position:relative;margin:0;padding:18px 0 4px 112px}
+.ev{position:relative;display:block;padding:8px 0 10px 112px;min-height:44px}
 .ev .pt{position:absolute;top:14px;width:14px;height:14px;border-radius:50%;background:var(--l);box-shadow:0 0 0 3px var(--sea)}
 .ev .also{background:var(--sea);border:3px solid var(--l);box-shadow:none}
 .ev .bar2{position:absolute;top:20px;height:2px;background:var(--mute)}

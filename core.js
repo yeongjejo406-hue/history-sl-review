@@ -27,7 +27,7 @@ export function pickQuiz(qs, prog, set, today) {
   const start = set.start || today, lap = addDays(start, Math.floor(Math.max(0, gap(start, set.end)) * .6));
   const left = Math.max(w, effDays({ ...set, end: lap }, today));
   const want = fresh.length ? Math.max(2, Math.ceil(fresh.length * w / left)) : 0;
-  const nNew = Math.min(want, budget), nDue = Math.min(due.length, budget - Math.min(nNew, Math.ceil(budget / 3)));
+  const nNew = Math.min(want, budget), nDue = Math.min(due.length, budget - Math.min(nNew, Math.ceil(budget / 2)));
   return { due: due.slice(0, nDue).map(q => q.id), fresh: fresh.slice(0, Math.min(nNew, budget - nDue)).map(q => q.id) };
 }
 export function shuffle(a, rnd = Math.random) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
